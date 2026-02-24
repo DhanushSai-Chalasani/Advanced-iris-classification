@@ -53,6 +53,7 @@ The goal is to perform **exploratory data analysis (EDA)** and evaluate multiple
 - Pandas, NumPy  
 - Matplotlib, Seaborn  
 - Scikit-learn  
+- Kaggle API  
 
 ---
 
@@ -62,4 +63,4 @@ Clone the repo and install dependencies:
 git clone https://github.com/your-username/iris-analysis.git
 cd iris-analysis
 pip install -r requirements.txt
-python analysis.py
+python iris.py

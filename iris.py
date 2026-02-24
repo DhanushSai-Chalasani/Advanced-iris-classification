@@ -2,15 +2,15 @@
 # 1. Load and explore dataset
 # ---------------------------
 
-import kaggle
-# kaggle.api.authenticate()
-# kaggle.api.dataset_download_files("uciml/iris", path = ".", unzip=True)
-
+import os
 import pandas as pd
 import numpy as np
-import os
 import matplotlib.pyplot as plt
 import seaborn as sns
+import kaggle
+
+kaggle.api.authenticate()
+kaggle.api.dataset_download_files("uciml/iris", path=".", unzip=True)
 
 df = pd.read_csv("Iris.csv")
 
@@ -54,6 +54,11 @@ print(df.corr(numeric_only=True))
 sns.heatmap(df.corr(numeric_only=True), annot=True)
 plt.show()
 
+# pair plot - shows all feature combinations colored by species
+sns.pairplot(df, hue='Species')
+plt.suptitle('Iris Pairplot by Species', y=1.02)
+plt.show()
+
 
 # ---------------------------
 # 3. Preprocessing
@@ -77,8 +82,8 @@ from sklearn.model_selection import train_test_split
 # test
 X = df.drop(columns=['Species'])
 Y = df['Species']
-x_train, x_test, y_train, y_test = train_test_split(X, Y, test_size=0.30)
-# 70-30 is the standard split for small datasets
+x_train, x_test, y_train, y_test = train_test_split(X, Y, test_size=0.30, random_state=42)
+# 70-30 is the standard split for small datasets | random_state=42 ensures reproducible results
 
 
 # ---------------------------
@@ -116,6 +121,13 @@ model_dt.fit(x_train, y_train)
 print("Decision Tree Accuracy:", model_dt.score(x_test, y_test))
 
 
+# Random Forest
+from sklearn.ensemble import RandomForestClassifier
+model_rf = RandomForestClassifier(n_estimators=100, random_state=42)
+model_rf.fit(x_train, y_train)
+print("Random Forest Accuracy:", model_rf.score(x_test, y_test))
+
+
 from sklearn.model_selection import cross_val_score
 # Cross validation to give a better estimate of how accurate model will be
 scores = cross_val_score(model, X, Y, cv=5) # 5 fold cross validation
@@ -124,5 +136,17 @@ print("Average cross validation score:", scores.mean())
 
 from sklearn.metrics import classification_report, confusion_matrix
 y_pred = model.predict(x_test)
-print("Confusion Matrix: \n", confusion_matrix(y_test, y_pred))
+
 print("Classification Report:\n", classification_report(y_test, y_pred))
+
+# Save confusion matrix as an image
+plt.figure(figsize=(6, 5))
+sns.heatmap(confusion_matrix(y_test, y_pred), annot=True, fmt='d', cmap='Blues',
+            xticklabels=encoder.classes_, yticklabels=encoder.classes_)
+plt.xlabel('Predicted')
+plt.ylabel('Actual')
+plt.title('Confusion Matrix - Logistic Regression')
+plt.tight_layout()
+plt.savefig('confusion_matrix.png', dpi=150)
+plt.show()
+print("Confusion matrix saved as confusion_matrix.png")
